@@ -14,6 +14,8 @@ import io.github.carloscardoso05.agendamento.dto.MarcarAgendamentoRequest;
 import io.github.carloscardoso05.agendamento.entity.Agendamento;
 import io.github.carloscardoso05.agendamento.entity.Cliente;
 import io.github.carloscardoso05.agendamento.entity.Horario;
+import io.github.carloscardoso05.agendamento.exception.AgendamentoNaoEncontradoException;
+import io.github.carloscardoso05.agendamento.exception.ConflitoHorarioException;
 import io.github.carloscardoso05.agendamento.repository.AgendamentoRepository;
 import lombok.RequiredArgsConstructor;
 
@@ -24,7 +26,8 @@ public class AgendamentoService {
     private final AgendamentoRepository repository;
 
     private Agendamento getById(Long agendamentoId) {
-        return repository.findById(agendamentoId).orElseThrow();
+        return repository.findById(agendamentoId)
+                .orElseThrow(() -> new AgendamentoNaoEncontradoException(agendamentoId));
     }
 
     private void verificarConflito(Horario horario, @Nullable Agendamento ignorar) {
@@ -32,7 +35,7 @@ public class AgendamentoService {
                 ? repository.existsConflitoExcluindo(ignorar, horario)
                 : repository.existsConflito(horario);
         if (conflito) {
-            throw new RuntimeException("Horário conflita com outro agendamento");
+            throw new ConflitoHorarioException();
         }
     }
 

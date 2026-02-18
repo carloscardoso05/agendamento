@@ -5,6 +5,7 @@ import static java.util.Objects.requireNonNull;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 
+import io.github.carloscardoso05.agendamento.exception.ConfirmacaoSemClienteException;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -56,7 +57,7 @@ public class Agendamento {
 
     public void confirmar() {
         if (this.cliente == null) {
-            throw new RuntimeException("Não pode confirmar um horário sem cliente");
+            throw new ConfirmacaoSemClienteException();
         }
         this.confirmado = true;
     }
